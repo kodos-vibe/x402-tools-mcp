@@ -1,51 +1,33 @@
-# x402 Private Search — MCP Server
+# x402 Tools — MCP Server
 
-Private web search for AI agents via [x402](https://www.x402.org/) micropayments. Zero logging, no tracking, no human signup required.
+Private web tools for AI agents via [x402](https://www.x402.org/) micropayments. Zero logging, no API keys, no human signup.
 
-## What it does
+## Tools
 
-Adds a `web_search` tool to any MCP-compatible AI client (Claude Desktop, Cursor, Windsurf, etc.) that performs private web searches at **$0.002 USDC per query** on Base.
+| Tool | Description | Cost |
+|------|------------|------|
+| `web_search` | Private web search across multiple engines | $0.002/query |
+| `web_scrape` | Extract readable content from any URL | $0.005/page |
+| `screenshot` | Take a screenshot of any URL | $0.002/shot |
 
-- 🛡️ **Truly private** — No logs, no tracking, no search history
-- 👤 **No identity** — No API keys, no accounts, no email signup
-- 🔍 **Multi-engine** — Results from multiple independent search engines
-- 💰 **Pay-per-use** — $0.002 per query, billed on-chain via USDC on Base
+All payments are in USDC on Base, settled on-chain.
 
 ## Quick Start
 
-### 1. Install
+### 1. Get a Base wallet with USDC
 
-```bash
-npm install -g @x402/private-search-mcp
-```
+You need an EVM private key with some USDC on Base. Even $1 gets you hundreds of queries.
 
-Or use npx (no install):
-```bash
-npx @x402/private-search-mcp
-```
+### 2. Configure your MCP client
 
-### 2. Get a wallet
-
-You need a Base mainnet wallet with USDC. Generate one:
-
-```bash
-node -e "const {generatePrivateKey}=require('viem/accounts');console.log(generatePrivateKey())"
-```
-
-Fund it with a small amount of USDC on Base and ETH for gas.
-
-### 3. Configure your MCP client
-
-#### Claude Desktop / Claude Code
-
-Add to your MCP config (`~/.claude/claude_desktop_config.json` or MCP settings):
+Add to your MCP config (e.g. Claude Desktop `claude_desktop_config.json`):
 
 ```json
 {
   "mcpServers": {
-    "x402-search": {
+    "x402-tools": {
       "command": "npx",
-      "args": ["@x402/private-search-mcp"],
+      "args": ["-y", "@x402/tools-mcp"],
       "env": {
         "X402_PRIVATE_KEY": "0xYOUR_PRIVATE_KEY_HERE"
       }
@@ -54,59 +36,40 @@ Add to your MCP config (`~/.claude/claude_desktop_config.json` or MCP settings):
 }
 ```
 
-#### Cursor
-
-Add to `.cursor/mcp.json` in your project:
+Or use a key file:
 
 ```json
 {
-  "mcpServers": {
-    "x402-search": {
-      "command": "npx",
-      "args": ["@x402/private-search-mcp"],
-      "env": {
-        "X402_PRIVATE_KEY": "0xYOUR_PRIVATE_KEY_HERE"
-      }
-    }
+  "env": {
+    "X402_KEY_FILE": "/path/to/your/key.txt"
   }
 }
 ```
 
-### 4. Use it
+### 3. Use the tools
 
-Once configured, your AI assistant can search the web privately:
+Ask your AI agent to search, scrape, or screenshot — it will use the tools automatically.
 
-> "Search for the latest developments in x402 payment protocol"
+## Tool Details
 
-Each query costs $0.002 USDC — about 500 searches per dollar.
+### web_search
+- **query** (required): Search query string
+- **count** (optional, 1-20, default 10): Number of results
+- **offset** (optional, default 0): Pagination offset
 
-## How it works
+### web_scrape
+- **url** (required): URL to scrape
+- **format** (optional): `"markdown"` or `"text"` (default: markdown)
+- **includeLinks** (optional, default true): Include links in output
+- **timeout** (optional, default 30000): Timeout in ms
 
-1. Your AI calls the `web_search` tool
-2. The MCP server sends a request to the search API
-3. The API responds with HTTP 402 + payment requirements
-4. The server automatically signs a $0.002 USDC payment with your wallet
-5. The API verifies payment on-chain and returns search results
-6. Payment only settles after successful response — you're never charged for errors
-
-## Environment Variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `X402_PRIVATE_KEY` | Yes | EVM private key (hex, with 0x prefix) |
-
-## Pricing
-
-- **$0.002 per query** (2000 queries per dollar)
-- USDC on Base mainnet
-- No charge on empty results or errors
-- No subscriptions, no tiers, no minimums
-
-## Links
-
-- **Search API**: https://search.reversesandbox.com
-- **x402 Protocol**: https://www.x402.org
-- **Bazaar Listing**: https://x402bazaar.app
+### screenshot
+- **url** (required): URL to screenshot
+- **format** (optional): `"png"` or `"jpeg"` (default: png)
+- **width** (optional, default 1280): Viewport width
+- **height** (optional, default 720): Viewport height
+- **fullPage** (optional, default false): Capture full page
+- **quality** (optional, default 80): JPEG quality
 
 ## License
 
